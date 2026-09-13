@@ -46,17 +46,4 @@ export default defineConfig([
         // self-contained and consumers don't need to install CM themselves.
         external: ['react', 'react-dom'],
         treeshake: true,
-    },
-    // Vue wrapper
-    {
-        entry: { index: 'src/vue/index.ts' },
-        format: ['cjs', 'esm'],
-        dts: true,
-        splitting: false,
-        sourcemap: true,
-        clean: true,
-        outDir: 'dist/vue',
-        external: ['vue', 'lucide-vue-next', 'markdown-it'],
-        treeshake: true,
-    },
-]);
+    },]);
