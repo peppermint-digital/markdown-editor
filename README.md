@@ -137,6 +137,8 @@ Override any part with className props:
 | `previewClassName` | `string` | - | Preview area classes |
 | `buttonClassName` | `string` | - | Toolbar button classes |
 | `buttonActiveClassName` | `string` | - | Active button classes |
+| `wikilinks` | `boolean` | `false` | Render `[[Name]]` in the preview as links (0.5.0) |
+| `onLinkClick` | `(href: string, event: MouseEvent) => boolean` | - | Handle internal link clicks; `true` stops navigation (0.5.0) |
 
 ### Default Toolbar
 
@@ -192,6 +194,30 @@ The editor uses `remark-gfm` for GitHub Flavored Markdown:
 - ✅ Strikethrough (`~~text~~`)
 - ✅ Autolinks
 
+## Wikilinks and link clicks (0.5.0)
+
+Both options are off by default; without them the preview renders exactly as in 0.4.0.
+
+```tsx
+<MarkdownEditor
+    value={note}
+    onChange={() => {}}
+    preview
+    disabled
+    wikilinks
+    onLinkClick={(href) => openNote(href)} // true = handled, the browser does not navigate
+/>
+```
+
+- `wikilinks` turns `[[Name]]`, `[[Name|Text]]` and `[[Name#Section]]` into
+  `<a class="wikilink" data-wikilink="Name">` (the text is `Text`, or `Name` without the
+  section). Code spans and code blocks stay untouched; in tables Obsidian's `[[Name\|Text]]`
+  works too. The editor does not know any files: where a name points is up to you.
+- `onLinkClick(href, event)` receives the **raw** wikilink target (`Name#Section`, not the
+  percent-encoded `href`), and for ordinary links the `href` attribute. External links
+  (`https:`, `mailto:`, any `scheme:`, `//host`) and in-page anchors (`#x`) never reach it.
+- `remarkWikilinks` and `istExternerLink` are exported from `/core` for other renderers.
+
 ## Tailwind CSS Typography
 
 For the best preview rendering, install `@tailwindcss/typography`:
@@ -215,6 +241,7 @@ module.exports = {
 npm install
 npm run build
 npm run dev  # Watch mode
+npm test     # vitest + jsdom
 ```
 
 ## License

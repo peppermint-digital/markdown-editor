@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { remarkWikilinks, istExternerLink } from '../core/wikilinks';
 import {
     Bold,
     Italic,
@@ -74,6 +75,28 @@ function applyCursor(textarea: HTMLTextAreaElement, result: FormatResult) {
     });
 }
 
+type LinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & { node?: unknown; 'data-wikilink'?: string };
+
+/** Link in the preview that asks `onLinkClick` first (0.5.0); external links stay with the browser. */
+function makeLink(onLinkClick: React.RefObject<MarkdownEditorProps['onLinkClick']>) {
+    return function PreviewLink({ node: _node, ...props }: LinkProps) {
+        const target = props['data-wikilink'] ?? props.href ?? '';
+        return (
+            <a
+                {...props}
+                onClick={(event) => {
+                    if (target === '' || istExternerLink(target)) {
+                        return;
+                    }
+                    if (onLinkClick.current?.(target, event.nativeEvent)) {
+                        event.preventDefault();
+                    }
+                }}
+            />
+        );
+    };
+}
+
 export function MarkdownEditor({
     value,
     onChange,
@@ -93,10 +116,16 @@ export function MarkdownEditor({
     vim = false,
     onVimChange,
     vimStorageKey = 'md-editor:vim',
+    wikilinks = false,
+    onLinkClick,
 }: MarkdownEditorProps) {
     const textareaRef = React.useRef<HTMLTextAreaElement>(null);
     const vimRef = React.useRef<VimEditorHandle>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const onLinkClickRef = React.useRef(onLinkClick);
+    onLinkClickRef.current = onLinkClick;
+    const hasLinkClick = onLinkClick !== undefined;
+    const previewComponents = React.useMemo(() => (hasLinkClick ? { a: makeLink(onLinkClickRef) } : undefined), [hasLinkClick]);
     const [showPreview, setShowPreview] = React.useState(
         initialPreview === true || initialPreview === 'split'
     );
@@ -414,7 +443,12 @@ export function MarkdownEditor({
                         style={{ minHeight }}
                     >
                         {value ? (
-                            <Markdown remarkPlugins={[remarkGfm]}>{value}</Markdown>
+                            <Markdown
+                                remarkPlugins={wikilinks ? [remarkGfm, remarkWikilinks] : [remarkGfm]}
+                                components={previewComponents}
+                            >
+                                {value}
+                            </Markdown>
                         ) : (
                             <p className={styles.previewEmpty}>
                                 Preview will appear here...

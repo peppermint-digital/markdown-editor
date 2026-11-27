@@ -69,6 +69,21 @@ export interface MarkdownEditorProps {
      * app/editor instance. Set to null to disable persistence. Default: "md-editor:vim".
      */
     vimStorageKey?: string | null;
+    /**
+     * Render Obsidian-style `[[Name]]`, `[[Name|Text]]` and `[[Name#Section]]` in the
+     * preview as links (`<a data-wikilink="Name" class="wikilink">`). Not inside code.
+     * Where a name points is the consumer's business - handle it in `onLinkClick`.
+     * Default: false (wikilinks stay plain text, as before 0.5.0).
+     */
+    wikilinks?: boolean;
+    /**
+     * Called when a link in the preview is clicked. `href` is the raw wikilink target
+     * (everything before `|`, e.g. `Name#Section`) for wikilinks, otherwise the link's
+     * `href` attribute. Return `true` when handled: the browser then does not navigate.
+     * External links (any `scheme:`, `//host`) and in-page anchors (`#x`) never reach
+     * this callback. Default: none (links behave as before 0.5.0).
+     */
+    onLinkClick?: (href: string, event: MouseEvent) => boolean;
 }
 
 /** Framework-agnostic toolbar action config (no icon reference) */

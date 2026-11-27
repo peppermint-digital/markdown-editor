@@ -1,6 +1,6 @@
 {
   "name": "@peppermint-digital/markdown-editor",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A customizable Markdown editor component for React with toolbar, keyboard shortcuts, and live preview",
   "exports": {
     "./core": {
@@ -28,7 +28,8 @@
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit",
     "prepare": "npm run build",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "test": "vitest run"
   },
   "dependencies": {
     "@codemirror/commands": "^6.10.3",
@@ -68,13 +69,15 @@
   "devDependencies": {
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
+    "jsdom": "^30.1.3",
     "lucide-react": "^0.469.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.0",
     "tsup": "^8.0.0",
-    "typescript": "^5.3.0"
+    "typescript": "^5.3.0",
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
