@@ -22,8 +22,15 @@ export interface MarkdownEditorProps {
     value: string;
     /** Callback when content changes */
     onChange: (value: string) => void;
-    /** Placeholder text */
+    /** Placeholder text. Default: a hint in the editor's `locale`. */
     placeholder?: string;
+    /**
+     * Language of the editor's own texts (toolbar titles, placeholder, empty
+     * preview, inserted table/image templates). `'de'` or `'en'`; anything else
+     * falls back to the default. Default: `'en'`, which is what the editor
+     * showed before this option existed.
+     */
+    locale?: 'de' | 'en';
     /** Additional CSS classes for the container */
     className?: string;
     /** Minimum height of the editor area */

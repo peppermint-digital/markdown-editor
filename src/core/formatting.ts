@@ -1,5 +1,6 @@
 import type { TextareaState, FormatResult, ToolbarActionConfig } from './types';
-import { toolbarActions, tableTemplate } from './actions';
+import { toolbarActions } from './actions';
+import { tableTemplateFor } from './i18n';
 
 /** Insert text at cursor position, replacing any selection */
 export function insertTextAtCursor(
@@ -16,10 +17,14 @@ export function insertTextAtCursor(
     return { newValue, cursorStart: newPos, cursorEnd: newPos };
 }
 
-/** Apply a toolbar formatting action. Returns a FormatResult or a signal for special handlers. */
+/**
+ * Apply a toolbar formatting action. Returns a FormatResult or a signal for special handlers.
+ * `locale` only decides the language of the inserted table (default: English, as before).
+ */
 export function applyFormatAction(
     state: TextareaState,
     action: ToolbarActionConfig,
+    locale?: string,
 ): FormatResult | { handler: 'image' } | { handler: 'table'; result: FormatResult } {
     if (action.handler === 'image') {
         return { handler: 'image' };
@@ -28,7 +33,7 @@ export function applyFormatAction(
     if (action.handler === 'table') {
         const before = state.value.substring(0, state.selectionStart);
         const needsNewline = before.length > 0 && !before.endsWith('\n');
-        const text = (needsNewline ? '\n\n' : '') + tableTemplate + '\n';
+        const text = (needsNewline ? '\n\n' : '') + tableTemplateFor(locale) + '\n';
         return {
             handler: 'table',
             result: insertTextAtCursor(state, text, needsNewline ? 2 : 0),
@@ -77,10 +82,11 @@ function applyInlineOrBlockFormat(
 export function handleShortcut(
     state: TextareaState,
     key: string,
+    locale?: string,
 ): FormatResult | { handler: 'image' } | { handler: 'table'; result: FormatResult } | null {
     const entry = Object.entries(toolbarActions).find(([, a]) => a.shortcut === key);
     if (!entry) return null;
-    return applyFormatAction(state, entry[1]);
+    return applyFormatAction(state, entry[1], locale);
 }
 
 /** Handle Tab/Shift+Tab for indentation */

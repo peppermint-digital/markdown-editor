@@ -124,7 +124,8 @@ Override any part with className props:
 |------|------|---------|-------------|
 | `value` | `string` | required | Current markdown content |
 | `onChange` | `(value: string) => void` | required | Callback when content changes |
-| `placeholder` | `string` | `'Write here...'` | Placeholder text |
+| `placeholder` | `string` | hint in `locale` | Placeholder text |
+| `locale` | `'de' \| 'en'` | `'en'` | Language of the editor's own texts: toolbar titles, placeholder, empty preview, inserted table/image templates |
 | `className` | `string` | - | Container classes |
 | `minHeight` | `string` | `'150px'` | Minimum editor height |
 | `preview` | `boolean \| 'split'` | `false` | Preview mode |
@@ -164,6 +165,17 @@ Override any part with className props:
 | `image` | Insert/upload image | - |
 | `hr` | Horizontal rule | - |
 | `preview` | Toggle preview | - |
+
+## Language
+
+```tsx
+<MarkdownEditor value={md} onChange={setMd} locale="de" />
+```
+
+Without `locale` the editor stays English, exactly as before. The exported
+`toolbarActions` and `tableTemplate` stay English too; use
+`toolbarActionsFor(locale)`, `tableTemplateFor(locale)` or `editorTexts(locale)`
+from `/core` for the other language.
 
 ## Image Handling
 

@@ -23,7 +23,8 @@ import {
 } from 'lucide-react';
 
 import type { MarkdownEditorProps, FormatResult, TextareaState } from '../core/types';
-import { defaultToolbar, toolbarActions } from '../core/actions';
+import { defaultToolbar } from '../core/actions';
+import { editorTexts, toolbarActionsFor } from '../core/i18n';
 import { cn, baseStyles, fallbackStyles } from '../core/styles';
 import {
     applyFormatAction,
@@ -100,7 +101,7 @@ function makeLink(onLinkClick: React.RefObject<MarkdownEditorProps['onLinkClick'
 export function MarkdownEditor({
     value,
     onChange,
-    placeholder = 'Write here... (Markdown supported)',
+    placeholder: placeholderProp,
     className,
     minHeight = '150px',
     preview: initialPreview = false,
@@ -118,7 +119,11 @@ export function MarkdownEditor({
     vimStorageKey = 'md-editor:vim',
     wikilinks = false,
     onLinkClick,
+    locale,
 }: MarkdownEditorProps) {
+    const texts = editorTexts(locale);
+    const actions = React.useMemo(() => toolbarActionsFor(locale), [locale]);
+    const placeholder = placeholderProp ?? texts.placeholder;
     const textareaRef = React.useRef<HTMLTextAreaElement>(null);
     const vimRef = React.useRef<VimEditorHandle>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -220,19 +225,19 @@ export function MarkdownEditor({
 
     const applyFormat = React.useCallback(
         (item: string) => {
-            const action = toolbarActions[item];
+            const action = actions[item];
             if (!action) return;
 
             const state = readState();
             if (!state) return;
 
-            const result = applyFormatAction(state, action);
+            const result = applyFormatAction(state, action, locale);
 
             if ('handler' in result && result.handler === 'image') {
                 if (onImageUpload) {
                     fileInputRef.current?.click();
                 } else {
-                    writeResult(insertTextAtCursor(state, '![alt text](image-url)', 2));
+                    writeResult(insertTextAtCursor(state, texts.imageTemplate, 2));
                 }
                 return;
             }
@@ -240,7 +245,7 @@ export function MarkdownEditor({
             const formatResult = 'handler' in result ? result.result : result;
             writeResult(formatResult);
         },
-        [readState, writeResult, onImageUpload]
+        [actions, locale, texts.imageTemplate, readState, writeResult, onImageUpload]
     );
 
     const handleKeyDown = React.useCallback(
@@ -250,7 +255,7 @@ export function MarkdownEditor({
 
             if (e.metaKey || e.ctrlKey) {
                 const state = getTextareaState(textarea, value);
-                const result = handleShortcut(state, e.key.toLowerCase());
+                const result = handleShortcut(state, e.key.toLowerCase(), locale);
                 if (result) {
                     e.preventDefault();
                     if ('handler' in result) return;
@@ -269,7 +274,7 @@ export function MarkdownEditor({
                 }
             }
         },
-        [value, onChange]
+        [value, onChange, locale]
     );
 
     const handlePaste = React.useCallback(
@@ -339,7 +344,7 @@ export function MarkdownEditor({
                                 )}
                                 onClick={togglePreview}
                                 disabled={disabled}
-                                title={showPreview ? 'Hide Preview' : 'Show Preview'}
+                                title={showPreview ? texts.hidePreview : texts.showPreview}
                             >
                                 {showPreview ? (
                                     <EyeOff className="h-4 w-4" />
@@ -363,7 +368,7 @@ export function MarkdownEditor({
                                 )}
                                 onClick={toggleVim}
                                 disabled={disabled}
-                                title={vimEnabled ? 'Disable Vim mode' : 'Enable Vim mode'}
+                                title={vimEnabled ? texts.disableVim : texts.enableVim}
                                 aria-pressed={vimEnabled}
                             >
                                 <Terminal className="h-4 w-4" />
@@ -374,7 +379,7 @@ export function MarkdownEditor({
                     const Icon = iconMap[item];
                     if (!Icon) return null;
 
-                    const action = toolbarActions[item];
+                    const action = actions[item];
                     const isImageUploading = item === 'image' && isUploading;
 
                     return (
@@ -451,7 +456,7 @@ export function MarkdownEditor({
                             </Markdown>
                         ) : (
                             <p className={styles.previewEmpty}>
-                                Preview will appear here...
+                                {texts.previewEmpty}
                             </p>
                         )}
                     </div>
