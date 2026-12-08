@@ -1,6 +1,6 @@
 {
   "name": "@peppermint-digital/markdown-editor",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A customizable Markdown editor component for React with toolbar, keyboard shortcuts, and live preview",
   "exports": {
     "./core": {
